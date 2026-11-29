@@ -3,6 +3,12 @@
 
 using namespace geode::prelude;
 
+static constexpr const char* ALLOWED_CHARS =
+    "abcdefghijklmnopqrstuvwxyz"
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    "0123456789"
+    " :/\\._-~?&=%+@#$!,;()[]{}'";
+
 class ChatGPTPopup : public geode::Popup {
 protected:
     CCTextInputNode* m_apiURL = nullptr;
@@ -28,20 +34,23 @@ protected:
         m_apiURL = CCTextInputNode::create(
             310.f, 30.f, "API URL", "bigFont.fnt"
         );
-        m_apiURL->setString("https://api.openai.com/v1");
+        m_apiURL->setAllowedChars(ALLOWED_CHARS);
+        m_apiURL->setString("https://api.groq.com/openai/v1");
         m_apiURL->setPosition(ccp(180.f, 190.f));
         m_mainLayer->addChild(m_apiURL);
 
         m_apiKey = CCTextInputNode::create(
-            310.f, 30.f, "OpenAI API Key", "bigFont.fnt"
+            310.f, 30.f, "API Key", "bigFont.fnt"
         );
+        m_apiKey->setAllowedChars(ALLOWED_CHARS);
         m_apiKey->setPosition(ccp(180.f, 150.f));
         m_mainLayer->addChild(m_apiKey);
 
         m_model = CCTextInputNode::create(
             310.f, 30.f, "Model", "bigFont.fnt"
         );
-        m_model->setString("gpt-4.1-mini");
+        m_model->setAllowedChars(ALLOWED_CHARS);
+        m_model->setString("openai/gpt-oss-120b");
         m_model->setPosition(ccp(180.f, 110.f));
         m_mainLayer->addChild(m_model);
 
@@ -54,8 +63,9 @@ protected:
         m_mainLayer->addChild(chatTitle);
 
         m_message = CCTextInputNode::create(
-            310.f, 30.f, "Ex: Create a pirate level", "bigFont.fnt"
+            310.f, 30.f, "Enter your command", "bigFont.fnt"
         );
+        m_message->setAllowedChars(ALLOWED_CHARS);
         m_message->setPosition(ccp(180.f, 48.f));
         m_mainLayer->addChild(m_message);
 
@@ -111,7 +121,7 @@ public:
         if (key.empty()) {
             FLAlertLayer::create(
                 "CHATGPTController",
-                "Enter your OpenAI API Key first.",
+                "Enter your API Key first.",
                 "OK"
             )->show();
             return;
@@ -132,8 +142,8 @@ public:
 
         FLAlertLayer::create(
             "CHATGPTController",
-            "Interface ready.\n"
-            "The OpenAI HTTP connection is not implemented yet.",
+            "Special characters are now enabled.\n"
+            "HTTP connection is not implemented yet.",
             "OK"
         )->show();
     }
