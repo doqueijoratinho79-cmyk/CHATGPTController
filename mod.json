@@ -8,5 +8,32 @@
   "gd": {
     "win": "2.2091",
     "android": "2.2091"
+  },
+  "settings": {
+    "api-title": {
+      "type": "title",
+      "name": "OpenAI API"
+    },
+    "api-url": {
+      "type": "string",
+      "name": "API Base URL",
+      "default": "https://api.openai.com/v1"
+    },
+    "api-key": {
+      "type": "string",
+      "name": "API Key",
+      "description": "Sua chave da OpenAI.",
+      "default": ""
+    },
+    "model": {
+      "type": "string",
+      "name": "Modelo",
+      "default": "gpt-4.1-mini",
+      "one-of": [
+        "gpt-4.1-mini",
+        "gpt-4.1",
+        "gpt-4o-mini"
+      ]
+    }
   }
 }
