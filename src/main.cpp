@@ -557,7 +557,7 @@ public:
             "Bearer " + key
         );
 
-        request.timeout(asp::Duration(90'000));
+        request.timeout(asp::Duration(90, 0));
         request.bodyJSON(payload);
 
         auto future = request.post(getEndpoint(url));
