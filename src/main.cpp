@@ -272,6 +272,8 @@ protected:
     CCLabelBMFont* m_status = nullptr;
 
     TaskHolder<web::WebResponse> m_request;
+    TaskHolder<void> m_watchdog;
+    bool m_waiting = false;
 
     bool init() {
         if (!Popup::init(360.f, 290.f))
@@ -303,7 +305,7 @@ protected:
             getCommonFilterAllowedChars(CommonFilter::Any)
         );
         m_apiURL->setString(
-            "https://api.groq.com/openai/v1"
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
         );
         m_apiURL->setPosition(ccp(180.f, 190.f));
         m_mainLayer->addChild(m_apiURL);
@@ -323,7 +325,7 @@ protected:
         m_model->setAllowedChars(
             getCommonFilterAllowedChars(CommonFilter::Any)
         );
-        m_model->setString("openai/gpt-oss-120b");
+        m_model->setString("gemini-3.8-flash");
         m_model->setPosition(ccp(180.f, 110.f));
         m_mainLayer->addChild(m_model);
 
@@ -496,6 +498,10 @@ public:
     }
 
     void onSend(CCObject*) {
+        if (m_waiting) {
+            setStatus("REQUEST IN PROGRESS", {255, 220, 80});
+            return;
+        }
         std::string url = m_apiURL->getString();
         std::string key = m_apiKey->getString();
         std::string model = m_model->getString();
@@ -562,10 +568,26 @@ public:
 
         auto future = request.post(getEndpoint(url));
 
+        m_waiting = true;
+        m_watchdog.spawn(
+            "CHATGPTController Request Timeout",
+            arc::sleep(asp::Duration(100, 0)),
+            [this]() {
+                if (!m_waiting)
+                    return;
+                m_waiting = false;
+                m_request.cancel();
+                setStatus("REQUEST TIMEOUT", {255, 80, 80});
+                showError("CHATGPTController", "The request timed out after 100 seconds.");
+            }
+        );
+
         m_request.spawn(
             "CHATGPTController API Request",
             std::move(future),
             [this](web::WebResponse response) {
+                m_waiting = false;
+                m_watchdog.cancel();
                 if (!response.ok()) {
                     setStatus(
                         "REQUEST FAILED",
