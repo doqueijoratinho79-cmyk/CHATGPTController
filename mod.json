@@ -1,0 +1,12 @@
+{
+  "geode": "v6.0.0",
+  "version": "v1.0.0",
+  "id": "tbr.chatgpt_controller",
+  "name": "CHATGPTController",
+  "developer": "TBR",
+  "description": "Control Geometry Dash editor through ChatGPT commands.",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091"
+  }
+}
