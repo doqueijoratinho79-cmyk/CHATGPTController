@@ -2,6 +2,7 @@
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/EditorUI.hpp>
 #include <Geode/utils/web.hpp>
+#include <Geode/utils/async.hpp>
 
 #include <unordered_map>
 #include <string>
@@ -272,6 +273,7 @@ protected:
     CCLabelBMFont* m_status = nullptr;
 
     TaskHolder<web::WebResponse> m_request;
+    TaskHolder<void> m_watchdog;
     bool m_waiting = false;
 
     bool init() {
@@ -568,11 +570,30 @@ public:
         auto future = request.post(getEndpoint(url));
 
         m_waiting = true;
+
+        m_watchdog.spawn(
+            "CHATGPTController Request Timeout",
+            arc::sleep(asp::Duration::fromSecs(100)),
+            [this]() {
+                if (!m_waiting)
+                    return;
+
+                m_waiting = false;
+                m_request.cancel();
+                setStatus("REQUEST TIMEOUT", {255, 80, 80});
+                showError(
+                    "CHATGPTController",
+                    "No response received after 100 seconds. Try again."
+                );
+            }
+        );
+
         m_request.spawn(
             "CHATGPTController API Request",
             std::move(future),
             [this](web::WebResponse response) {
                 m_waiting = false;
+                m_watchdog.cancel();
                 if (!response.ok()) {
                     setStatus(
                         "REQUEST FAILED",
