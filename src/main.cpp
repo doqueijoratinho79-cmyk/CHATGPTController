@@ -573,7 +573,7 @@ public:
 
         m_watchdog.spawn(
             "CHATGPTController Request Timeout",
-            arc::sleep(asp::Duration::fromSecs(100)),
+            arc::sleepFor(asp::Duration::fromSecs(100)),
             [this]() {
                 if (!m_waiting)
                     return;
