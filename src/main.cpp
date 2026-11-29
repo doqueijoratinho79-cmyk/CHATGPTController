@@ -271,6 +271,7 @@ protected:
     CCTextInputNode* m_apiKey = nullptr;
     CCTextInputNode* m_model = nullptr;
     CCTextInputNode* m_message = nullptr;
+    LevelEditorLayer* m_editor = nullptr;
     CCLabelBMFont* m_status = nullptr;
 
     TaskHolder<web::WebResponse> m_request;
@@ -440,7 +441,7 @@ protected:
         int executed = 0;
 
         if (root.contains("operations")) {
-            auto* editor = LevelEditorLayer::get();
+            auto* editor = m_editor;
 
             if (editor) {
                 executed = TBRExecutor::execute(editor, root);
@@ -487,8 +488,9 @@ protected:
     }
 
 public:
-    static ChatGPTPopup* create() {
+    static ChatGPTPopup* create(LevelEditorLayer* editor = nullptr) {
         auto ret = new ChatGPTPopup();
+        if (ret) ret->m_editor = editor;
 
         if (ret && ret->init()) {
             ret->autorelease();
@@ -763,7 +765,7 @@ class $modify(ChatGPTEditorUI, EditorUI) {
     }
 
     void onChatGPT(CCObject*) {
-        auto popup = ChatGPTPopup::create();
+        auto popup = ChatGPTPopup::create(TBRExecutor::s_editor);
 
         if (popup)
             popup->show();
